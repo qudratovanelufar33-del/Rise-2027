@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.vite/
+
+# Private personal data: never commit it.
+*.rise-backup.json
+rise-2027-backup-*.json
+private/
+personal/
+.env
+.env.*

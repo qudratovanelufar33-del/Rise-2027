@@ -1,0 +1,46 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: #f5f5f2;
+  --card: #ffffff;
+  --fg: #0f0f0f;
+  --muted: #6b6b6b;
+  --line: #e4e4df;
+  --accent: #16a34a;
+  color-scheme: light;
+}
+
+/* Toggled on <html> by App.tsx according to the Theme setting. Dark is the default. */
+.dark {
+  --bg: #0a0a0a;
+  --card: #141414;
+  --fg: #f5f5f5;
+  --muted: #8c8c8c;
+  --line: #262626;
+  --accent: #4ade80;
+  color-scheme: dark;
+}
+
+@layer base {
+  body {
+    @apply bg-bg text-fg font-sans antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+@layer components {
+  .card {
+    @apply rounded-2xl border border-line bg-card p-4;
+  }
+  .field {
+    @apply w-full rounded-lg border border-line bg-bg px-3 py-2 text-sm text-fg outline-none focus:border-accent;
+  }
+  .btn {
+    @apply rounded-lg bg-accent px-4 py-2 text-sm font-medium text-black disabled:opacity-50;
+  }
+  .btn-ghost {
+    @apply rounded-lg border border-line px-3 py-1.5 text-sm text-muted hover:text-fg;
+  }
+}
