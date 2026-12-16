@@ -1,4 +1,5 @@
 import type { Collection, RecordRow, Value } from './types';
+import { CATEGORY_IDS } from './blocks';
 import { durationMin, fmtDuration, lastNDays, num, sum, avg, dateKey } from './utils';
 
 /**
@@ -315,4 +316,23 @@ export const NOTES: ModuleDef = {
   ],
   titleOf: (r) => txt(r, 'title'),
   subOf: (r) => txt(r, 'body').slice(0, 80),
+};
+
+export const BLOCK: ModuleDef = {
+  collection: 'block',
+  title: 'Kunlik jadval',
+  fields: [
+    { key: 'title', label: 'Ish nomi', type: 'text', required: true },
+    { key: 'start', label: 'Boshlanish', type: 'time', required: true, default: '09:00' },
+    { key: 'end', label: 'Tugash', type: 'time', required: true, default: '10:00' },
+    { key: 'category', label: 'Turi (rang)', type: 'select', options: CATEGORY_IDS, default: 'Boshqa' },
+    { key: 'daily', label: 'Har kuni takrorlansin', type: 'checkbox' },
+  ],
+  titleOf: (r) => txt(r, 'title'),
+  subOf: (r) =>
+    `${txt(r, 'start')}–${txt(r, 'end')} · ${txt(r, 'category')}${r.data.daily === true ? ' · har kuni' : ''}`,
+  stats: (rows) => [
+    { label: 'Bloklar', value: String(rows.length) },
+    { label: 'Har kungi', value: String(rows.filter((r) => r.data.daily === true).length) },
+  ],
 };

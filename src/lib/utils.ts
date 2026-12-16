@@ -68,3 +68,13 @@ export function streak(days: Set<string>, today: string = dateKey()): number {
   }
   return n;
 }
+
+/** Islamic (Hijri) calendar date, e.g. "12 Jumada al-Thani 1448". Empty string if the browser lacks support. */
+export function hijriLabel(d: Date, lang: 'uz' | 'en'): string {
+  try {
+    const opts = { calendar: 'islamic-umalqura', day: 'numeric', month: 'long', year: 'numeric' } as Intl.DateTimeFormatOptions;
+    return new Intl.DateTimeFormat(lang === 'uz' ? 'uz' : 'en', opts).format(d);
+  } catch {
+    return '';
+  }
+}

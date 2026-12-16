@@ -15,7 +15,10 @@ import Deen from './pages/Deen';
 import Fitness from './pages/Fitness';
 import Study from './pages/Study';
 import { MoreMenu, MoreView } from './pages/More';
-import { useSettings } from './lib/hooks';
+import { useRecords, useSettings } from './lib/hooks';
+import { blocksFor, hm } from './lib/blocks';
+import { dateKey } from './lib/utils';
+import { Reminders } from './components/Reminders';
 import { makeT } from './lib/i18n';
 import { MORE_ITEMS, type Route } from './lib/types';
 
@@ -33,14 +36,15 @@ const isMoreSub = (r: Route) => MORE_ITEMS.some((m) => m.id === r);
 
 export default function App() {
   const { settings } = useSettings();
+  const rows = useRecords();
   const t = makeT(settings.language);
   const [route, setRoute] = useState<Route>('home');
-  // Welcome screen: shows for about 1.9 s on launch, then fades out.
+  // Welcome screen: about 3 s on launch with a gentle staggered entrance. Tap to skip.
   const [intro, setIntro] = useState<'show' | 'leave' | 'done'>('show');
 
   useEffect(() => {
-    const a = setTimeout(() => setIntro('leave'), 1300);
-    const b = setTimeout(() => setIntro('done'), 1900);
+    const a = setTimeout(() => setIntro('leave'), 2800);
+    const b = setTimeout(() => setIntro('done'), 3400);
     return () => {
       clearTimeout(a);
       clearTimeout(b);
@@ -61,6 +65,8 @@ export default function App() {
     }
   }, [settings.theme]);
 
+  const introBlocks = blocksFor(rows, dateKey()).slice(0, 3);
+
   const sub = isMoreSub(route);
   const activeTab: Route = sub ? 'more' : route;
   const title = sub ? t(`more.${route}`) : t(`tab.${route}`);
@@ -76,24 +82,49 @@ export default function App() {
 
   return (
     <div className="mx-auto flex min-h-dvh max-w-md flex-col pb-28">
+      <Reminders />
       {intro !== 'done' && (
         <div
-          className={`fixed inset-0 z-50 flex flex-col items-center justify-center gap-5 bg-bg px-8 text-center transition-opacity duration-500 ${
+          onClick={() => setIntro('done')}
+          className={`fixed inset-0 z-50 flex cursor-pointer flex-col items-center justify-center gap-6 bg-bg px-8 text-center transition-opacity duration-500 ${
             intro === 'leave' ? 'opacity-0' : 'opacity-100'
           }`}
         >
-          {settings.avatar ? (
-            <img src={settings.avatar} alt="" className="h-28 w-28 rounded-full object-cover ring-2 ring-accent" />
-          ) : (
-            <div className="flex h-28 w-28 items-center justify-center rounded-full text-4xl font-semibold text-accent" style={SOFT}>
-              R
-            </div>
-          )}
-          <div>
+          <div className="anim-rise" style={{ animationDelay: '0ms' }}>
+            {settings.avatar ? (
+              <img src={settings.avatar} alt="" className="h-28 w-28 rounded-full object-cover ring-4 ring-accent/30" />
+            ) : (
+              <div className="flex h-28 w-28 items-center justify-center rounded-full text-4xl font-semibold text-accent" style={SOFT}>
+                R
+              </div>
+            )}
+          </div>
+          <div className="anim-rise" style={{ animationDelay: '180ms' }}>
             <div className="text-2xl font-semibold">
               {settings.displayName ? t('app.welcome', { name: settings.displayName }) : t('app.welcomePlain')}
             </div>
             <div className="mt-1 text-sm text-muted">{t('app.slogan')}</div>
+          </div>
+          <div className="anim-rise w-full max-w-xs" style={{ animationDelay: '360ms' }}>
+            <div className="mb-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-muted">{t('intro.today')}</div>
+            {introBlocks.length === 0 ? (
+              <p className="text-sm text-muted">{t('intro.none')}</p>
+            ) : (
+              <div className="space-y-2">
+                {introBlocks.map((b, i) => (
+                  <div
+                    key={b.id}
+                    className="anim-rise flex items-center justify-between rounded-xl bg-card px-3 py-2.5 text-left text-sm"
+                    style={{ borderLeft: `4px solid ${b.color}`, animationDelay: `${480 + i * 140}ms` }}
+                  >
+                    <span className="truncate font-medium">{b.title}</span>
+                    <span className="ml-3 shrink-0 text-xs tabular-nums" style={{ color: b.color }}>
+                      {hm(b.start)}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         </div>
       )}

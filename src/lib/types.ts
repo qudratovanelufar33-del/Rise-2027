@@ -3,7 +3,7 @@ export const COLLECTIONS = [
   'workout', 'jump', 'weight',
   'session', 'task', 'vocab',
   'book', 'meal', 'water', 'mood', 'goal',
-  'focus', 'screen', 'habit',
+  'focus', 'screen', 'habit', 'block',
 ] as const;
 
 export type Collection = (typeof COLLECTIONS)[number];
@@ -80,11 +80,12 @@ export interface Backup {
   records: RecordRow[];
 }
 
-export type MoreId = 'profile' | 'reading' | 'habits' | 'nutrition' | 'mind' | 'goals' | 'analytics' | 'digital' | 'settings';
+export type MoreId = 'profile' | 'schedule' | 'reading' | 'habits' | 'nutrition' | 'mind' | 'goals' | 'analytics' | 'digital' | 'settings';
 export type Route = 'home' | 'sleep' | 'deen' | 'fitness' | 'study' | 'more' | MoreId;
 
 export const MORE_ITEMS: { id: MoreId; label: string; blurb: string }[] = [
   { id: 'profile', label: 'Profile', blurb: 'Photo, about me and goals' },
+  { id: 'schedule', label: 'Schedule', blurb: 'Daily plan blocks with times and colors' },
   { id: 'reading', label: 'Reading', blurb: 'Books, pages and reading time' },
   { id: 'habits', label: 'Habits', blurb: 'Daily habits and streaks' },
   { id: 'nutrition', label: 'Nutrition', blurb: 'Meals, water, protein and weight' },

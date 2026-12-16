@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
-import { BookOpen, Brain, CheckCircle2, ChevronRight, Repeat, Settings as SettingsIcon, Smartphone, Target, BarChart3, User, Utensils, type LucideIcon } from 'lucide-react';
+import { BookOpen, Brain, CalendarDays, CheckCircle2, ChevronRight, Repeat, Settings as SettingsIcon, Smartphone, Target, BarChart3, User, Utensils, type LucideIcon } from 'lucide-react';
 import { Bars, Card, EmptyState, IconBadge, Ring, Stats } from '../components/ui';
 import { ModulePage } from '../components/ModulePage';
 import { useRecords, useSettings } from '../lib/hooks';
 import { createRecord, toggleKeyed } from '../lib/db';
-import { BOOK, FOCUS, GOAL, MEAL, MOOD, SCREEN, WATER, WEIGHT } from '../lib/modules';
+import { BLOCK, BOOK, FOCUS, GOAL, MEAL, MOOD, SCREEN, WATER, WEIGHT } from '../lib/modules';
 import { MORE_ITEMS, type MoreId, type Route } from '../lib/types';
 import { avg, dateKey, durationMin, fmtDuration, lastNDays, num, pad, streak, sum, weekday } from '../lib/utils';
 import Settings from './Settings';
@@ -13,6 +13,7 @@ import { makeT } from '../lib/i18n';
 
 const MORE_ICONS: Record<MoreId, LucideIcon> = {
   profile: User,
+  schedule: CalendarDays,
   reading: BookOpen,
   habits: CheckCircle2,
   nutrition: Utensils,
@@ -69,6 +70,8 @@ export function MoreView({ id }: { id: MoreId }) {
       return <Settings />;
     case 'profile':
       return <Profile />;
+    case 'schedule':
+      return <ModulePage def={BLOCK} />;
   }
 }
 
