@@ -1,6 +1,7 @@
 import { Activity, CalendarDays, CheckCircle2, Clock } from 'lucide-react';
 import { Card, EmptyState, Ring } from '../components/ui';
-import { DayRing } from '../components/DayRing';
+import { DayProgress } from '../components/DayProgress';
+import { DayPie } from '../components/DayPie';
 import { useNow, useRecords, useSettings } from '../lib/hooks';
 import { createRecord, saveRecord, toggleKeyed } from '../lib/db';
 import { makeT } from '../lib/i18n';
@@ -129,21 +130,27 @@ export default function Home({ go }: { go: (r: Route) => void }) {
             {hijri && <div className="text-sm text-muted">{hijri}</div>}
           </div>
 
-          <DayRing blocks={blocks} nowMin={nowMin} size={232}>
-            <div className="text-[11px] uppercase tracking-widest text-muted">{uz ? 'Hozir' : 'Now'}</div>
-            <div className="text-4xl font-semibold tabular-nums">
-              {pad(now.getHours())}:{pad(now.getMinutes())}
-            </div>
+          <DayProgress nowMin={nowMin} size={232}>
+            <div className="text-[11px] uppercase tracking-widest text-muted">{uz ? 'Qolgan' : 'Left'}</div>
+            <div className="text-4xl font-semibold tabular-nums">{100 - dayPct}%</div>
             <div className="mt-1 text-xs text-muted">
-              {dayPct}% {t('home.dayPassed')}
+              {pad(now.getHours())}:{pad(now.getMinutes())} · {t('home.passed')}
             </div>
-          </DayRing>
+          </DayProgress>
 
           <div className="grid w-full grid-cols-2 gap-3">
             <Stat label={t('home.passed')} value={fmtDuration(nowMin)} />
             <Stat label={t('home.remaining')} value={fmtDuration(1440 - nowMin)} />
           </div>
         </div>
+      </Card>
+
+      {/* Pie chart of today's plan */}
+      <Card title={uz ? 'Bugungi reja diagrammasi' : "Today's plan chart"} icon={CalendarDays}>
+        <div className="flex justify-center">
+          <DayPie blocks={blocks} nowMin={nowMin} />
+        </div>
+        {blocks.length === 0 && <p className="mt-2 text-center text-xs text-muted">{t('home.noPlan')}</p>}
       </Card>
 
       {/* Now / next */}
