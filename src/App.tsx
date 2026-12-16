@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import {
   ArrowLeft,
   Dumbbell,
@@ -16,22 +16,36 @@ import Fitness from './pages/Fitness';
 import Study from './pages/Study';
 import { MoreMenu, MoreView } from './pages/More';
 import { useSettings } from './lib/hooks';
+import { makeT } from './lib/i18n';
 import { MORE_ITEMS, type Route } from './lib/types';
 
-const TABS: { id: Route; label: string; icon: LucideIcon }[] = [
-  { id: 'home', label: 'Home', icon: HomeIcon },
-  { id: 'sleep', label: 'Sleep', icon: Moon },
-  { id: 'deen', label: 'Deen', icon: Sparkles },
-  { id: 'fitness', label: 'Fitness', icon: Dumbbell },
-  { id: 'study', label: 'Study', icon: GraduationCap },
-  { id: 'more', label: 'More', icon: MoreHorizontal },
+const TABS: { id: Route; icon: LucideIcon }[] = [
+  { id: 'home', icon: HomeIcon },
+  { id: 'sleep', icon: Moon },
+  { id: 'deen', icon: Sparkles },
+  { id: 'fitness', icon: Dumbbell },
+  { id: 'study', icon: GraduationCap },
+  { id: 'more', icon: MoreHorizontal },
 ];
 
+const SOFT: CSSProperties = { background: 'color-mix(in srgb, var(--accent) 16%, transparent)' };
 const isMoreSub = (r: Route) => MORE_ITEMS.some((m) => m.id === r);
 
 export default function App() {
   const { settings } = useSettings();
+  const t = makeT(settings.language);
   const [route, setRoute] = useState<Route>('home');
+  // Welcome screen: shows for about 1.9 s on launch, then fades out.
+  const [intro, setIntro] = useState<'show' | 'leave' | 'done'>('show');
+
+  useEffect(() => {
+    const a = setTimeout(() => setIntro('leave'), 1300);
+    const b = setTimeout(() => setIntro('done'), 1900);
+    return () => {
+      clearTimeout(a);
+      clearTimeout(b);
+    };
+  }, []);
 
   // Apply the theme by toggling the "dark" class on <html>. "system" follows the OS.
   useEffect(() => {
@@ -49,12 +63,7 @@ export default function App() {
 
   const sub = isMoreSub(route);
   const activeTab: Route = sub ? 'more' : route;
-  const title =
-    route === 'more'
-      ? 'More'
-      : sub
-        ? MORE_ITEMS.find((m) => m.id === route)?.label ?? ''
-        : TABS.find((t) => t.id === route)?.label ?? '';
+  const title = sub ? t(`more.${route}`) : t(`tab.${route}`);
 
   let body;
   if (route === 'home') body = <Home go={setRoute} />;
@@ -67,6 +76,28 @@ export default function App() {
 
   return (
     <div className="mx-auto flex min-h-dvh max-w-md flex-col pb-28">
+      {intro !== 'done' && (
+        <div
+          className={`fixed inset-0 z-50 flex flex-col items-center justify-center gap-5 bg-bg px-8 text-center transition-opacity duration-500 ${
+            intro === 'leave' ? 'opacity-0' : 'opacity-100'
+          }`}
+        >
+          {settings.avatar ? (
+            <img src={settings.avatar} alt="" className="h-28 w-28 rounded-full object-cover ring-2 ring-accent" />
+          ) : (
+            <div className="flex h-28 w-28 items-center justify-center rounded-full text-4xl font-semibold text-accent" style={SOFT}>
+              R
+            </div>
+          )}
+          <div>
+            <div className="text-2xl font-semibold">
+              {settings.displayName ? t('app.welcome', { name: settings.displayName }) : t('app.welcomePlain')}
+            </div>
+            <div className="mt-1 text-sm text-muted">{t('app.slogan')}</div>
+          </div>
+        </div>
+      )}
+
       <header className="flex items-center justify-between gap-3 px-5 pb-4 pt-7">
         <div className="min-w-0">
           <div className="text-[10px] font-semibold uppercase tracking-[0.32em] text-accent">RISE 2027</div>
@@ -75,7 +106,7 @@ export default function App() {
         {sub && (
           <button className="btn-ghost flex shrink-0 items-center gap-1.5" onClick={() => setRoute('more')}>
             <ArrowLeft size={15} />
-            More
+            {t('tab.more')}
           </button>
         )}
       </header>
@@ -86,20 +117,20 @@ export default function App() {
         className="fixed bottom-0 left-1/2 z-10 flex w-full max-w-md -translate-x-1/2 border-t border-line bg-bg pb-[env(safe-area-inset-bottom)]"
         aria-label="Main navigation"
       >
-        {TABS.map((t) => {
-          const active = activeTab === t.id;
-          const Icon = t.icon;
+        {TABS.map((tab) => {
+          const active = activeTab === tab.id;
+          const Icon = tab.icon;
           return (
             <button
-              key={t.id}
-              onClick={() => setRoute(t.id)}
+              key={tab.id}
+              onClick={() => setRoute(tab.id)}
               aria-current={active ? 'page' : undefined}
               className={`flex flex-1 flex-col items-center gap-1 py-2.5 text-[11px] font-medium transition-colors ${
                 active ? 'text-accent' : 'text-muted hover:text-fg'
               }`}
             >
               <Icon size={20} strokeWidth={active ? 2.4 : 1.8} />
-              {t.label}
+              {t(`tab.${tab.id}`)}
             </button>
           );
         })}

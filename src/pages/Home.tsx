@@ -2,24 +2,35 @@ import { Activity, CheckCircle2 } from 'lucide-react';
 import { Card, EmptyState, Ring } from '../components/ui';
 import { useNow, useRecords, useSettings } from '../lib/hooks';
 import { createRecord, toggleKeyed } from '../lib/db';
+import { makeT } from '../lib/i18n';
 import { nextPrayer, prayerTimes, PRAYERS, PRAYER_LABELS } from '../lib/prayer';
 import { avg, dateKey, durationMin, fmtDuration, num, pad, sum } from '../lib/utils';
 import type { Route } from '../lib/types';
 
-const QUOTES = [
-  'Build yourself. Every single day.',
+const QUOTES_EN = [
   'Small, repeated actions become who you are.',
   'Discipline is the bridge between goals and results.',
   'Protect the first hour of your day.',
   'Consistency beats intensity when intensity cannot last.',
   'Put the phone down and pick up the work.',
   'Rest is part of the plan, not an exception to it.',
+  'Build yourself. Every single day.',
+];
+const QUOTES_UZ = [
+  "Kichik, takroriy amallar sizni siz qiladi.",
+  "Intizom — maqsad bilan natija orasidagi ko'prik.",
+  "Kunning birinchi soatini asrang.",
+  "Shiddat davom eta olmasa, izchillik g'olib chiqadi.",
+  "Telefonni qo'ying va ishga qayting.",
+  "Dam olish reja qismi, istisno emas.",
+  "O'zingizni quring. Har kuni.",
 ];
 
 export default function Home({ go }: { go: (r: Route) => void }) {
   const now = useNow();
   const rows = useRecords();
   const { settings: s } = useSettings();
+  const t = makeT(s.language);
 
   const today = dateKey(now);
   const todays = rows.filter((r) => r.date === today);
@@ -69,38 +80,45 @@ export default function Home({ go }: { go: (r: Route) => void }) {
     ]) * 100;
 
   const glance = [
-    { label: 'Prayer', value: donePrayers.length / 5 },
-    { label: 'Habits', value: s.habits.length ? habitsDone.length / s.habits.length : 0 },
-    { label: 'Sleep', value: sleepMin ? Math.min(1, sleepMin / (s.sleepTargetHours * 60)) : 0 },
-    { label: 'Exercise', value: trained || restDay ? 1 : 0 },
-    { label: 'Study', value: Math.min(1, studyMin / Math.max(1, s.studyTargetMin)) },
-    { label: 'Water', value: Math.min(1, water / Math.max(1, s.waterTargetMl)) },
+    { label: t('home.prayer'), value: donePrayers.length / 5 },
+    { label: t('home.habits'), value: s.habits.length ? habitsDone.length / s.habits.length : 0 },
+    { label: t('home.sleep'), value: sleepMin ? Math.min(1, sleepMin / (s.sleepTargetHours * 60)) : 0 },
+    { label: t('home.exercise'), value: trained || restDay ? 1 : 0 },
+    { label: t('home.study'), value: Math.min(1, studyMin / Math.max(1, s.studyTargetMin)) },
+    { label: t('home.water'), value: Math.min(1, water / Math.max(1, s.waterTargetMl)) },
   ];
 
   const openTasks = rows.filter((r) => r.collection === 'task' && r.data.done !== true).slice(0, 3);
   const dayOfYear = Math.floor((now.getTime() - new Date(now.getFullYear(), 0, 0).getTime()) / 86400000);
-  const quote = QUOTES[dayOfYear % QUOTES.length];
+  const quotes = s.language === 'uz' ? QUOTES_UZ : QUOTES_EN;
+  const quote = quotes[dayOfYear % quotes.length];
+
+  const togglePrayer = (name: string) => toggleKeyed('prayer', today, name, prayerRecs.find((r) => r.data.name === name));
 
   return (
     <>
       <Card>
         <div className="flex items-center gap-5">
-          <Ring value={completion} label="today" />
+          <Ring value={completion} label={s.language === 'uz' ? 'bugun' : 'today'} />
           <div className="min-w-0">
             <div className="text-sm text-muted">
-              {now.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}
+              {now.toLocaleDateString(s.language === 'uz' ? 'uz-UZ' : undefined, {
+                weekday: 'long',
+                day: 'numeric',
+                month: 'long',
+              })}
             </div>
             <div className="text-3xl font-semibold tabular-nums">
               {now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
             </div>
             <div className="mt-1 text-sm">
-              {s.displayName ? `Build yourself, ${s.displayName}.` : 'Build yourself. Every single day.'}
+              {s.displayName ? (s.language === 'uz' ? `${s.displayName}, o'zingizni quring.` : `Build yourself, ${s.displayName}.`) : t('app.slogan')}
             </div>
           </div>
         </div>
       </Card>
 
-      <Card title="Today at a glance" icon={Activity}>
+      <Card title={t('home.glance')} icon={Activity}>
         <div className="grid grid-cols-3 gap-y-5">
           {glance.map((g) => (
             <div key={g.label} className="flex flex-col items-center gap-2">
@@ -111,7 +129,7 @@ export default function Home({ go }: { go: (r: Route) => void }) {
         </div>
       </Card>
 
-      <Card title="Next prayer" action={<button className="btn-ghost" onClick={() => go('deen')}>Deen</button>}>
+      <Card title={t('home.next')} action={<button className="btn-ghost" onClick={() => go('deen')}>{t('home.deen')}</button>}>
         <div className="flex items-end justify-between">
           <div>
             <div className="text-lg font-semibold">{PRAYER_LABELS[np.name]}</div>
@@ -121,35 +139,53 @@ export default function Home({ go }: { go: (r: Route) => void }) {
             {pad(hh)}:{pad(mm)}:{pad(ss)}
           </div>
         </div>
-        <div className="mt-2 text-xs text-muted">
-          {donePrayers.length}/5 prayers marked done today
+        <div className="mt-2 text-xs text-muted">{t('home.prayersDone', { n: donePrayers.length })}</div>
+        <div className="mt-3 flex flex-wrap gap-1.5">
+          {PRAYERS.map((p) => {
+            const done = donePrayers.includes(p);
+            return (
+              <button
+                key={p}
+                onClick={() => togglePrayer(p)}
+                className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
+                  done ? 'bg-accent text-black' : 'border border-line text-muted hover:text-fg'
+                }`}
+              >
+                {PRAYER_LABELS[p]}
+              </button>
+            );
+          })}
         </div>
       </Card>
 
       <div className="grid grid-cols-2 gap-4">
-        <Card title="Sleep" action={<button className="btn-ghost" onClick={() => go('sleep')}>Open</button>}>
+        <Card title={t('home.sleep')} action={<button className="btn-ghost" onClick={() => go('sleep')}>{t('home.open')}</button>}>
           <div className="text-2xl font-semibold tabular-nums">{sleepMin === null ? '—' : fmtDuration(sleepMin)}</div>
           <div className="text-xs text-muted">
-            Target {s.sleepTargetHours} h · {sleepRow ? 'logged' : 'not logged yet'}
+            {t('home.target')} {s.sleepTargetHours} h · {sleepRow ? t('home.logged') : t('home.notLogged')}
           </div>
         </Card>
-        <Card title="Exercise">
-          <div className="text-lg font-semibold">{trained ? 'Trained' : restDay ? 'Rest day' : 'Not yet'}</div>
-          <div className="text-xs text-muted">{workouts.length} entries today</div>
+        <Card title={t('home.exercise')}>
+          <div className="text-lg font-semibold">
+            {trained ? t('home.trained') : restDay ? t('home.restDay') : t('home.notYet')}
+          </div>
+          <div className="text-xs text-muted">{t('home.entries', { n: workouts.length })}</div>
         </Card>
-        <Card title="Study">
+        <Card title={t('home.study')}>
           <div className="text-2xl font-semibold tabular-nums">
             {studyMin}
             <span className="text-sm text-muted"> / {s.studyTargetMin} min</span>
           </div>
         </Card>
-        <Card title="Screen time" action={<button className="btn-ghost" onClick={() => go('digital')}>Open</button>}>
+        <Card title={t('home.screen')} action={<button className="btn-ghost" onClick={() => go('digital')}>{t('home.open')}</button>}>
           <div className="text-2xl font-semibold tabular-nums">{fmtDuration(screen)}</div>
-          <div className="text-xs text-muted">Limit {fmtDuration(s.screenLimitMin)}</div>
+          <div className="text-xs text-muted">
+            {t('home.limit')} {fmtDuration(s.screenLimitMin)}
+          </div>
         </Card>
       </div>
 
-      <Card title="Water">
+      <Card title={t('home.water')}>
         <div className="flex items-center justify-between">
           <div className="text-2xl font-semibold tabular-nums">{water} ml</div>
           <div className="flex gap-2">
@@ -157,15 +193,17 @@ export default function Home({ go }: { go: (r: Route) => void }) {
             <button className="btn-ghost" onClick={() => createRecord('water', today, { ml: 500 })}>+500</button>
           </div>
         </div>
-        <div className="mt-2 text-xs text-muted">Target {s.waterTargetMl} ml</div>
+        <div className="mt-2 text-xs text-muted">
+          {t('home.target')} {s.waterTargetMl} ml
+        </div>
       </Card>
 
       <Card
-        title={`Habits · ${habitsDone.length}/${s.habits.length}`}
-        action={<button className="btn-ghost" onClick={() => go('habits')}>Edit</button>}
+        title={`${t('home.habits')} · ${habitsDone.length}/${s.habits.length}`}
+        action={<button className="btn-ghost" onClick={() => go('habits')}>{t('home.edit')}</button>}
       >
         {s.habits.length === 0 ? (
-          <p className="text-sm text-muted">No habits yet. Add them in Settings.</p>
+          <p className="text-sm text-muted">{t('home.noHabits')}</p>
         ) : (
           <ul className="divide-y divide-line">
             {s.habits.map((h) => {
@@ -186,15 +224,15 @@ export default function Home({ go }: { go: (r: Route) => void }) {
         )}
       </Card>
 
-      <Card title="Upcoming tasks" action={<button className="btn-ghost" onClick={() => go('study')}>Study</button>}>
+      <Card title={t('home.upcoming')} action={<button className="btn-ghost" onClick={() => go('study')}>{t('tab.study')}</button>}>
         {openTasks.length === 0 ? (
-          <EmptyState icon={CheckCircle2} title="All caught up" text="No open tasks. Add university tasks in the Study tab." />
+          <EmptyState icon={CheckCircle2} title={t('home.allDone')} text={t('home.noTasks')} />
         ) : (
           <ul className="space-y-2">
-            {openTasks.map((t) => (
-              <li key={t.id} className="text-sm">
-                {String(t.data.title)}
-                {t.data.due ? <span className="text-xs text-muted"> · due {String(t.data.due)}</span> : null}
+            {openTasks.map((task) => (
+              <li key={task.id} className="text-sm">
+                {String(task.data.title)}
+                {task.data.due ? <span className="text-xs text-muted"> · {String(task.data.due)}</span> : null}
               </li>
             ))}
           </ul>

@@ -21,7 +21,13 @@ export interface RecordRow {
 
 export type MethodKey = 'MWL' | 'ISNA' | 'Karachi' | 'UmmAlQura';
 
+export type Language = 'uz' | 'en';
+
 export interface Settings {
+  language: Language;
+  avatar: string;
+  about: string;
+  goals: string;
   displayName: string;
   locationName: string;
   lat: number;
@@ -43,6 +49,10 @@ export interface Settings {
 }
 
 export const DEFAULT_SETTINGS: Settings = {
+  language: 'uz',
+  avatar: '',
+  about: '',
+  goals: '',
   displayName: '',
   locationName: 'Tashkent, Uzbekistan',
   lat: 41.2995,
@@ -70,10 +80,11 @@ export interface Backup {
   records: RecordRow[];
 }
 
-export type MoreId = 'reading' | 'habits' | 'nutrition' | 'mind' | 'goals' | 'analytics' | 'digital' | 'settings';
+export type MoreId = 'profile' | 'reading' | 'habits' | 'nutrition' | 'mind' | 'goals' | 'analytics' | 'digital' | 'settings';
 export type Route = 'home' | 'sleep' | 'deen' | 'fitness' | 'study' | 'more' | MoreId;
 
 export const MORE_ITEMS: { id: MoreId; label: string; blurb: string }[] = [
+  { id: 'profile', label: 'Profile', blurb: 'Photo, about me and goals' },
   { id: 'reading', label: 'Reading', blurb: 'Books, pages and reading time' },
   { id: 'habits', label: 'Habits', blurb: 'Daily habits and streaks' },
   { id: 'nutrition', label: 'Nutrition', blurb: 'Meals, water, protein and weight' },

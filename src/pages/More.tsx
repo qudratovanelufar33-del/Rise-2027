@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Activity as ActivityIcon, BookOpen, Brain, CheckCircle2, ChevronRight, Repeat, Settings as SettingsIcon, Smartphone, Target, BarChart3, Utensils, type LucideIcon } from 'lucide-react';
+import { BookOpen, Brain, CheckCircle2, ChevronRight, Repeat, Settings as SettingsIcon, Smartphone, Target, BarChart3, User, Utensils, type LucideIcon } from 'lucide-react';
 import { Bars, Card, EmptyState, IconBadge, Ring, Stats } from '../components/ui';
 import { ModulePage } from '../components/ModulePage';
 import { useRecords, useSettings } from '../lib/hooks';
@@ -8,8 +8,11 @@ import { BOOK, FOCUS, GOAL, MEAL, MOOD, SCREEN, WATER, WEIGHT } from '../lib/mod
 import { MORE_ITEMS, type MoreId, type Route } from '../lib/types';
 import { avg, dateKey, durationMin, fmtDuration, lastNDays, num, pad, streak, sum, weekday } from '../lib/utils';
 import Settings from './Settings';
+import Profile from './Profile';
+import { makeT } from '../lib/i18n';
 
 const MORE_ICONS: Record<MoreId, LucideIcon> = {
+  profile: User,
   reading: BookOpen,
   habits: CheckCircle2,
   nutrition: Utensils,
@@ -21,6 +24,8 @@ const MORE_ICONS: Record<MoreId, LucideIcon> = {
 };
 
 export function MoreMenu({ go }: { go: (r: Route) => void }) {
+  const { settings } = useSettings();
+  const t = makeT(settings.language);
   return (
     <div className="grid grid-cols-1 gap-2.5">
       {MORE_ITEMS.map((m) => {
@@ -33,8 +38,8 @@ export function MoreMenu({ go }: { go: (r: Route) => void }) {
           >
             <IconBadge icon={Icon} size={17} />
             <div className="min-w-0 flex-1">
-              <div className="font-medium">{m.label}</div>
-              <div className="truncate text-xs text-muted">{m.blurb}</div>
+              <div className="font-medium">{t(`more.${m.id}`)}</div>
+              <div className="truncate text-xs text-muted">{t(`more.${m.id}.blurb`)}</div>
             </div>
             <ChevronRight size={18} className="text-muted" />
           </button>
@@ -62,6 +67,8 @@ export function MoreView({ id }: { id: MoreId }) {
       return <Digital />;
     case 'settings':
       return <Settings />;
+    case 'profile':
+      return <Profile />;
   }
 }
 
