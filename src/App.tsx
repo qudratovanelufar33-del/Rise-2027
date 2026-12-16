@@ -1,4 +1,14 @@
 import { useEffect, useState } from 'react';
+import {
+  ArrowLeft,
+  Dumbbell,
+  GraduationCap,
+  Home as HomeIcon,
+  Moon,
+  MoreHorizontal,
+  Sparkles,
+  type LucideIcon,
+} from 'lucide-react';
 import Home from './pages/Home';
 import Sleep from './pages/Sleep';
 import Deen from './pages/Deen';
@@ -8,13 +18,13 @@ import { MoreMenu, MoreView } from './pages/More';
 import { useSettings } from './lib/hooks';
 import { MORE_ITEMS, type Route } from './lib/types';
 
-const TABS: { id: Route; label: string }[] = [
-  { id: 'home', label: 'Home' },
-  { id: 'sleep', label: 'Sleep' },
-  { id: 'deen', label: 'Deen' },
-  { id: 'fitness', label: 'Fitness' },
-  { id: 'study', label: 'Study' },
-  { id: 'more', label: 'More' },
+const TABS: { id: Route; label: string; icon: LucideIcon }[] = [
+  { id: 'home', label: 'Home', icon: HomeIcon },
+  { id: 'sleep', label: 'Sleep', icon: Moon },
+  { id: 'deen', label: 'Deen', icon: Sparkles },
+  { id: 'fitness', label: 'Fitness', icon: Dumbbell },
+  { id: 'study', label: 'Study', icon: GraduationCap },
+  { id: 'more', label: 'More', icon: MoreHorizontal },
 ];
 
 const isMoreSub = (r: Route) => MORE_ITEMS.some((m) => m.id === r);
@@ -57,14 +67,15 @@ export default function App() {
 
   return (
     <div className="mx-auto flex min-h-dvh max-w-md flex-col pb-28">
-      <header className="flex items-center justify-between gap-3 px-5 pb-3 pt-6">
+      <header className="flex items-center justify-between gap-3 px-5 pb-4 pt-7">
         <div className="min-w-0">
-          <div className="text-[10px] uppercase tracking-[0.3em] text-muted">RISE 2027</div>
-          <h1 className="truncate text-xl font-semibold">{title}</h1>
+          <div className="text-[10px] font-semibold uppercase tracking-[0.32em] text-accent">RISE 2027</div>
+          <h1 className="truncate text-2xl font-semibold tracking-tight">{title}</h1>
         </div>
         {sub && (
-          <button className="btn-ghost shrink-0" onClick={() => setRoute('more')}>
-            ← More
+          <button className="btn-ghost flex shrink-0 items-center gap-1.5" onClick={() => setRoute('more')}>
+            <ArrowLeft size={15} />
+            More
           </button>
         )}
       </header>
@@ -75,18 +86,23 @@ export default function App() {
         className="fixed bottom-0 left-1/2 z-10 flex w-full max-w-md -translate-x-1/2 border-t border-line bg-bg pb-[env(safe-area-inset-bottom)]"
         aria-label="Main navigation"
       >
-        {TABS.map((t) => (
-          <button
-            key={t.id}
-            onClick={() => setRoute(t.id)}
-            aria-current={activeTab === t.id ? 'page' : undefined}
-            className={`flex-1 py-3 text-xs font-medium transition-colors ${
-              activeTab === t.id ? 'text-accent' : 'text-muted hover:text-fg'
-            }`}
-          >
-            {t.label}
-          </button>
-        ))}
+        {TABS.map((t) => {
+          const active = activeTab === t.id;
+          const Icon = t.icon;
+          return (
+            <button
+              key={t.id}
+              onClick={() => setRoute(t.id)}
+              aria-current={active ? 'page' : undefined}
+              className={`flex flex-1 flex-col items-center gap-1 py-2.5 text-[11px] font-medium transition-colors ${
+                active ? 'text-accent' : 'text-muted hover:text-fg'
+              }`}
+            >
+              <Icon size={20} strokeWidth={active ? 2.4 : 1.8} />
+              {t.label}
+            </button>
+          );
+        })}
       </nav>
     </div>
   );

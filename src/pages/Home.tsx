@@ -1,4 +1,5 @@
-import { Card, Ring } from '../components/ui';
+import { Activity, CheckCircle2 } from 'lucide-react';
+import { Card, EmptyState, Ring } from '../components/ui';
 import { useNow, useRecords, useSettings } from '../lib/hooks';
 import { createRecord, toggleKeyed } from '../lib/db';
 import { nextPrayer, prayerTimes, PRAYERS, PRAYER_LABELS } from '../lib/prayer';
@@ -67,6 +68,15 @@ export default function Home({ go }: { go: (r: Route) => void }) {
       trained || restDay ? 1 : 0,
     ]) * 100;
 
+  const glance = [
+    { label: 'Prayer', value: donePrayers.length / 5 },
+    { label: 'Habits', value: s.habits.length ? habitsDone.length / s.habits.length : 0 },
+    { label: 'Sleep', value: sleepMin ? Math.min(1, sleepMin / (s.sleepTargetHours * 60)) : 0 },
+    { label: 'Exercise', value: trained || restDay ? 1 : 0 },
+    { label: 'Study', value: Math.min(1, studyMin / Math.max(1, s.studyTargetMin)) },
+    { label: 'Water', value: Math.min(1, water / Math.max(1, s.waterTargetMl)) },
+  ];
+
   const openTasks = rows.filter((r) => r.collection === 'task' && r.data.done !== true).slice(0, 3);
   const dayOfYear = Math.floor((now.getTime() - new Date(now.getFullYear(), 0, 0).getTime()) / 86400000);
   const quote = QUOTES[dayOfYear % QUOTES.length];
@@ -87,6 +97,17 @@ export default function Home({ go }: { go: (r: Route) => void }) {
               {s.displayName ? `Build yourself, ${s.displayName}.` : 'Build yourself. Every single day.'}
             </div>
           </div>
+        </div>
+      </Card>
+
+      <Card title="Today at a glance" icon={Activity}>
+        <div className="grid grid-cols-3 gap-y-5">
+          {glance.map((g) => (
+            <div key={g.label} className="flex flex-col items-center gap-2">
+              <Ring value={g.value * 100} size={76} />
+              <span className="text-[11px] font-medium text-muted">{g.label}</span>
+            </div>
+          ))}
         </div>
       </Card>
 
@@ -167,7 +188,7 @@ export default function Home({ go }: { go: (r: Route) => void }) {
 
       <Card title="Upcoming tasks" action={<button className="btn-ghost" onClick={() => go('study')}>Study</button>}>
         {openTasks.length === 0 ? (
-          <p className="text-sm text-muted">No open tasks.</p>
+          <EmptyState icon={CheckCircle2} title="All caught up" text="No open tasks. Add university tasks in the Study tab." />
         ) : (
           <ul className="space-y-2">
             {openTasks.map((t) => (

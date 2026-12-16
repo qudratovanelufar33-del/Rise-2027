@@ -4,7 +4,8 @@ import { useRecords } from '../lib/hooks';
 import type { Field, ModuleDef } from '../lib/modules';
 import type { RecordRow } from '../lib/types';
 import { dateKey, timeToMin } from '../lib/utils';
-import { Card, Stats } from './ui';
+import { Plus } from 'lucide-react';
+import { Card, EmptyState, Stats } from './ui';
 
 type Vals = Record<string, string | boolean>;
 
@@ -188,8 +189,10 @@ export function ModulePage({ def }: { def: ModuleDef }) {
             </button>
           </li>
         ))}
-        {rows.length === 0 && <li className="py-3 text-sm text-muted">Nothing logged yet.</li>}
       </ul>
+      {rows.length === 0 && (
+        <EmptyState icon={Plus} title="Nothing logged yet" text="Fill in the form above to add your first entry." />
+      )}
       {rows.length > 40 && <p className="mt-2 text-xs text-muted">Showing the latest 40 of {rows.length}.</p>}
     </Card>
   );

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Bars, Card, Ring, Stats } from '../components/ui';
+import { Activity as ActivityIcon, BookOpen, Brain, CheckCircle2, ChevronRight, Repeat, Settings as SettingsIcon, Smartphone, Target, BarChart3, Utensils, type LucideIcon } from 'lucide-react';
+import { Bars, Card, EmptyState, IconBadge, Ring, Stats } from '../components/ui';
 import { ModulePage } from '../components/ModulePage';
 import { useRecords, useSettings } from '../lib/hooks';
 import { createRecord, toggleKeyed } from '../lib/db';
@@ -8,15 +9,37 @@ import { MORE_ITEMS, type MoreId, type Route } from '../lib/types';
 import { avg, dateKey, durationMin, fmtDuration, lastNDays, num, pad, streak, sum, weekday } from '../lib/utils';
 import Settings from './Settings';
 
+const MORE_ICONS: Record<MoreId, LucideIcon> = {
+  reading: BookOpen,
+  habits: CheckCircle2,
+  nutrition: Utensils,
+  mind: Brain,
+  goals: Target,
+  analytics: BarChart3,
+  digital: Smartphone,
+  settings: SettingsIcon,
+};
+
 export function MoreMenu({ go }: { go: (r: Route) => void }) {
   return (
-    <div className="grid grid-cols-1 gap-3">
-      {MORE_ITEMS.map((m) => (
-        <button key={m.id} onClick={() => go(m.id)} className="card text-left transition-colors hover:border-accent">
-          <div className="font-medium">{m.label}</div>
-          <div className="text-xs text-muted">{m.blurb}</div>
-        </button>
-      ))}
+    <div className="grid grid-cols-1 gap-2.5">
+      {MORE_ITEMS.map((m) => {
+        const Icon = MORE_ICONS[m.id];
+        return (
+          <button
+            key={m.id}
+            onClick={() => go(m.id)}
+            className="card flex items-center gap-3.5 text-left transition-colors hover:border-accent"
+          >
+            <IconBadge icon={Icon} size={17} />
+            <div className="min-w-0 flex-1">
+              <div className="font-medium">{m.label}</div>
+              <div className="truncate text-xs text-muted">{m.blurb}</div>
+            </div>
+            <ChevronRight size={18} className="text-muted" />
+          </button>
+        );
+      })}
     </div>
   );
 }
@@ -50,8 +73,8 @@ function Habits() {
 
   if (s.habits.length === 0) {
     return (
-      <Card title="Habits">
-        <p className="text-sm text-muted">No habits yet. Add them in Settings.</p>
+      <Card title="Habits" icon={Repeat}>
+        <EmptyState icon={Repeat} title="No habits yet" text="Add the habits you want to build in Settings → Habits." />
       </Card>
     );
   }
