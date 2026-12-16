@@ -14,11 +14,11 @@
 
 /* Toggled on <html> by App.tsx according to the Theme setting. Dark is the default. */
 .dark {
-  --bg: #0a0a0a;
-  --card: #141414;
+  --bg: #15181e;
+  --card: #1d2129;
   --fg: #f5f5f5;
-  --muted: #8c8c8c;
-  --line: #262626;
+  --muted: #9aa3b2;
+  --line: #2d333e;
   --accent: #4ade80;
   color-scheme: dark;
 }
