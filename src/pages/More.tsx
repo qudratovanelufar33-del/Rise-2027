@@ -1,3 +1,4 @@
+import { BlockImport } from '../components/BlockImport';
 import { useEffect, useState } from 'react';
 import { BookOpen, Brain, CalendarDays, CheckCircle2, ChevronRight, Repeat, Settings as SettingsIcon, Smartphone, Target, BarChart3, User, Utensils, type LucideIcon } from 'lucide-react';
 import { Bars, Card, EmptyState, IconBadge, Ring, Stats } from '../components/ui';
@@ -71,7 +72,12 @@ export function MoreView({ id }: { id: MoreId }) {
     case 'profile':
       return <Profile />;
     case 'schedule':
-      return <ModulePage def={BLOCK} />;
+      return (
+        <div className="space-y-4">
+          <BlockImport />
+          <ModulePage def={BLOCK} />
+        </div>
+      );
   }
 }
 
