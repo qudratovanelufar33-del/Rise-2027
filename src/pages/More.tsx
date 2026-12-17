@@ -204,6 +204,9 @@ function Digital() {
   const today = dateKey();
   const screen = sum(rows.filter((r) => r.collection === 'screen' && r.date === today).map((r) => num(r.data.minutes)));
   const pct = s.screenLimitMin ? (screen / s.screenLimitMin) * 100 : 0;
+  const screenOf = (d: string, period: string) =>
+    sum(rows.filter((r) => r.collection === 'screen' && r.date === d && r.data.period === period).map((r) => num(r.data.minutes)));
+  const week = lastNDays(7);
 
   return (
     <>
@@ -222,6 +225,17 @@ function Digital() {
           This web app cannot see what other apps you use, so log your screen time manually. Automatic per-app usage
           needs the native Android version (see ROADMAP.md).
         </p>
+      </Card>
+      <Card title="Morning and night screen time">
+        <Stats
+          items={[
+            { label: 'Morning · today', value: fmtDuration(screenOf(today, 'Morning')) },
+            { label: 'Night · today', value: fmtDuration(screenOf(today, 'Night')) },
+            { label: 'Morning avg · 7 days', value: fmtDuration(Math.round(avg(week.map((d) => screenOf(d, 'Morning'))))) },
+            { label: 'Night avg · 7 days', value: fmtDuration(Math.round(avg(week.map((d) => screenOf(d, 'Night'))))) },
+          ]}
+        />
+        <p className="mt-3 text-xs text-muted">Log the morning and night periods below. Those are the times to watch.</p>
       </Card>
       <FocusTimer />
       <ModulePage def={SCREEN} />

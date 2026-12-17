@@ -286,15 +286,22 @@ export const FOCUS: ModuleDef = {
 
 export const SCREEN: ModuleDef = {
   collection: 'screen',
-  title: 'Manual screen-time log',
+  title: 'Screen-time log',
   fields: [
+    { key: 'period', label: 'When', type: 'select', options: ['Morning', 'Daytime', 'Night'], required: true },
     { key: 'minutes', label: 'Minutes on phone', type: 'number', min: 0, max: 1440, default: 60, required: true },
     { key: 'app', label: 'Main app (optional)', type: 'text' },
     { key: 'notes', label: 'Notes', type: 'text' },
   ],
-  titleOf: (r) => `${num(r.data.minutes)} min${txt(r, 'app') ? ` · ${txt(r, 'app')}` : ''}`,
+  titleOf: (r) => `${txt(r, 'period') || 'Daytime'} · ${num(r.data.minutes)} min${txt(r, 'app') ? ` · ${txt(r, 'app')}` : ''}`,
   subOf: (r) => txt(r, 'notes'),
-  stats: (rows) => [{ label: 'Today', value: `${total(today(rows), 'minutes')} min` }],
+  stats: (rows) => {
+    const at = (p: string) => total(today(rows.filter((r) => r.data.period === p)), 'minutes');
+    return [
+      { label: 'Morning · today', value: `${at('Morning')} min` },
+      { label: 'Night · today', value: `${at('Night')} min` },
+    ];
+  },
 };
 
 export const QURAN: ModuleDef = {

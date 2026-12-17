@@ -1,4 +1,4 @@
-import { COLLECTIONS, DEFAULT_SETTINGS, type Backup, type Collection, type RecordRow, type Settings, type Value } from './types';
+import { COLLECTIONS, DEFAULT_SETTINGS, LEGACY_HABITS, type Backup, type Collection, type RecordRow, type Settings, type Value } from './types';
 
 /**
  * All data lives in the browser's IndexedDB on this device. Nothing is sent
@@ -92,11 +92,16 @@ export async function toggleKeyed(collection: Collection, date: string, name: st
   return createRecord(collection, date, { name, done: true });
 }
 
+const sameList = (a: string[], b: string[]) => a.length === b.length && a.every((x, i) => x === b[i]);
+
 export async function getSettings(): Promise<Settings> {
   const db = await openDb();
   const store = db.transaction('settings', 'readonly').objectStore('settings');
   const stored = await request<Partial<Settings> | undefined>(store.get('app'));
-  return { ...DEFAULT_SETTINGS, ...(stored ?? {}) };
+  const merged = { ...DEFAULT_SETTINGS, ...(stored ?? {}) };
+  // Switch the old starter habits to the 2027 list, only when the list was never changed.
+  if (stored?.habits && sameList(stored.habits, LEGACY_HABITS)) merged.habits = DEFAULT_SETTINGS.habits;
+  return merged;
 }
 
 export async function saveSettings(s: Settings): Promise<void> {

@@ -1,3 +1,5 @@
+import { START_HABITS } from './plan2027';
+
 export const COLLECTIONS = [
   'sleep', 'prayer', 'dhikr', 'quran', 'note',
   'workout', 'jump', 'weight',
@@ -48,6 +50,9 @@ export interface Settings {
   theme: 'dark' | 'light' | 'system';
 }
 
+/** The four habits RISE started with. Replaced by the 2027 list when the user never changed them. */
+export const LEGACY_HABITS = ['Morning exercise', 'Read 10 pages', 'No phone for the first hour', 'Evening reflection'];
+
 export const DEFAULT_SETTINGS: Settings = {
   language: 'uz',
   avatar: '',
@@ -67,7 +72,7 @@ export const DEFAULT_SETTINGS: Settings = {
   studyTargetMin: 120,
   waterTargetMl: 2000,
   screenLimitMin: 120,
-  habits: ['Morning exercise', 'Read 10 pages', 'No phone for the first hour', 'Evening reflection'],
+  habits: START_HABITS,
   notifications: false,
   theme: 'dark',
 };
