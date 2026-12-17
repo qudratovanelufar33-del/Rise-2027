@@ -19,6 +19,13 @@ export function colorOf(category: string): string {
   return CATEGORIES.find((c) => c.id === category)?.color ?? '#94a3b8';
 }
 
+/** Mix a #rrggbb color toward white by t (0 leaves it unchanged, 1 is white). */
+function lighten(hex: string, t: number): string {
+  const n = parseInt(hex.slice(1), 16);
+  const channel = (shift: number) => Math.round(((n >> shift) & 255) + (255 - ((n >> shift) & 255)) * t);
+  return `#${[16, 8, 0].map((s) => channel(s).toString(16).padStart(2, '0')).join('')}`;
+}
+
 /** Minutes after midnight as "HH:MM". Values past 24 h wrap around. */
 export function hm(minutes: number): string {
   const x = ((minutes % 1440) + 1440) % 1440;
@@ -69,5 +76,13 @@ export function blocksFor(rows: RecordRow[], date: string): Block[] {
       rec: r,
     });
   }
-  return out.sort((a, b) => a.start - b.start);
+  out.sort((a, b) => a.start - b.start);
+  // Blocks in one category share its color. Repeats get a lighter shade so each one stays distinct on the pie.
+  const seen = new Map<string, number>();
+  for (const b of out) {
+    const n = seen.get(b.category) ?? 0;
+    seen.set(b.category, n + 1);
+    if (n > 0) b.color = lighten(colorOf(b.category), Math.min(0.6, n * 0.3));
+  }
+  return out;
 }

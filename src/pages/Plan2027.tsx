@@ -4,9 +4,15 @@ import { ModulePage } from '../components/ModulePage';
 import { useRecords, useSettings } from '../lib/hooks';
 import { MONTHLY_REVIEW, WEEKLY_REVIEW } from '../lib/modules';
 import { AREAS, MONTH_FOCUS, PLAN_YEAR, READING_TARGET, START_HABITS, monthKey } from '../lib/plan2027';
+import { PRAYERS, PRAYER_LABELS } from '../lib/prayer';
 import { num, sum } from '../lib/utils';
 
 const pctOf = (n: number, d: number) => (d > 0 ? Math.min(100, Math.round((n / d) * 100)) : 0);
+
+/** Heat-map cell: the darker the accent, the higher the share. Null means no days yet. */
+const heat = (v: number | null) => ({
+  background: v === null ? undefined : `color-mix(in srgb, var(--accent) ${Math.round(v * 0.7)}%, transparent)`,
+});
 
 export function Plan2027() {
   const rows = useRecords();
@@ -42,6 +48,18 @@ export function Plan2027() {
   const money = rows.find((r) => r.collection === 'monthly' && r.data.month === prefix);
 
   const missingHabits = START_HABITS.filter((h) => !s.habits.includes(h));
+
+  // All five prayers for each month of the year: share of days marked done so far.
+  const yearStarted = now.getFullYear() === PLAN_YEAR;
+  const prayerGrid = Array.from({ length: 12 }, (_, m) => {
+    const prefixM = `${PLAN_YEAR}-${String(m + 1).padStart(2, '0')}`;
+    const days = !yearStarted || m > now.getMonth() ? 0 : m === now.getMonth() ? elapsed : new Date(PLAN_YEAR, m + 1, 0).getDate();
+    const cells = PRAYERS.map((p) =>
+      days ? pctOf(rows.filter((r) => r.collection === 'prayer' && r.data.name === p && r.date.startsWith(prefixM)).length, days) : null,
+    );
+    const all = days ? Math.round(sum(cells.map((c) => c ?? 0)) / PRAYERS.length) : null;
+    return { month: new Date(PLAN_YEAR, m, 1).toLocaleString('en', { month: 'short' }), cells, all };
+  });
 
   return (
     <div className="space-y-4">
@@ -120,6 +138,36 @@ export function Plan2027() {
             Money: saved {num(money.data.saved)}, net {num(money.data.income) - num(money.data.expenses)}.
           </p>
         )}
+      </Card>
+
+      <Card title={`Prayers · ${PLAN_YEAR}`}>
+        <div className="grid grid-cols-[3rem_repeat(5,minmax(0,1fr))_2.75rem] gap-1 text-[11px] tabular-nums">
+          <div className="text-muted">Month</div>
+          {PRAYERS.map((p) => (
+            <div key={p} className="text-center text-muted">
+              {PRAYER_LABELS[p]}
+            </div>
+          ))}
+          <div className="text-center text-muted">All</div>
+          {prayerGrid.flatMap((row) => [
+            <div key={`${row.month}-name`} className="self-center">
+              {row.month}
+            </div>,
+            ...row.cells.map((c, i) => (
+              <div key={`${row.month}-${PRAYERS[i]}`} className="rounded-md py-1 text-center" style={heat(c)}>
+                {c === null ? '–' : `${c}%`}
+              </div>
+            )),
+            <div key={`${row.month}-all`} className="rounded-md py-1 text-center font-semibold" style={heat(row.all)}>
+              {row.all === null ? '–' : `${row.all}%`}
+            </div>,
+          ])}
+        </div>
+        <p className="mt-3 text-xs text-muted">
+          {yearStarted
+            ? 'Share of days each prayer was marked done in the Deen tab. Months not reached yet stay empty.'
+            : `The year starts on 1 January ${PLAN_YEAR}. Prayers are marked done in the Deen tab.`}
+        </p>
       </Card>
 
       <ModulePage def={WEEKLY_REVIEW} />
