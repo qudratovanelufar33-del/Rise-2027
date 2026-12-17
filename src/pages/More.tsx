@@ -1,6 +1,6 @@
 import { BlockImport } from '../components/BlockImport';
 import { useEffect, useState } from 'react';
-import { BookOpen, Brain, CalendarDays, CheckCircle2, ChevronRight, Repeat, Settings as SettingsIcon, Smartphone, Target, BarChart3, User, Utensils, type LucideIcon } from 'lucide-react';
+import { BookOpen, Brain, CalendarDays, CalendarRange, CheckCircle2, ChevronRight, Repeat, Settings as SettingsIcon, Smartphone, Target, BarChart3, User, Utensils, type LucideIcon } from 'lucide-react';
 import { Bars, Card, EmptyState, IconBadge, Ring, Stats } from '../components/ui';
 import { ModulePage } from '../components/ModulePage';
 import { useRecords, useSettings } from '../lib/hooks';
@@ -10,10 +10,12 @@ import { MORE_ITEMS, type MoreId, type Route } from '../lib/types';
 import { avg, dateKey, durationMin, fmtDuration, lastNDays, num, pad, streak, sum, weekday } from '../lib/utils';
 import Settings from './Settings';
 import Profile from './Profile';
+import { Plan2027 } from './Plan2027';
 import { makeT } from '../lib/i18n';
 
 const MORE_ICONS: Record<MoreId, LucideIcon> = {
   profile: User,
+  plan: CalendarRange,
   schedule: CalendarDays,
   reading: BookOpen,
   habits: CheckCircle2,
@@ -69,6 +71,8 @@ export function MoreView({ id }: { id: MoreId }) {
       return <Digital />;
     case 'settings':
       return <Settings />;
+    case 'plan':
+      return <Plan2027 />;
     case 'profile':
       return <Profile />;
     case 'schedule':

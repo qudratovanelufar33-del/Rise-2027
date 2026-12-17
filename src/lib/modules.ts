@@ -1,5 +1,6 @@
 import type { Collection, RecordRow, Value } from './types';
 import { CATEGORY_IDS } from './blocks';
+import { AREAS, WEEK_QUESTIONS, monthKey, weekKey } from './plan2027';
 import { durationMin, fmtDuration, lastNDays, num, sum, avg, dateKey } from './utils';
 
 /**
@@ -133,7 +134,7 @@ export const SESSION: ModuleDef = {
       key: 'subject',
       label: 'Subject',
       type: 'select',
-      options: ['English', 'German', 'IELTS', 'CEFR prep', 'University', 'Other'],
+      options: ['English', 'German', 'IELTS', 'CEFR prep', 'Russian', 'Arabic', 'University', 'Other'],
       required: true,
     },
     { key: 'minutes', label: 'Minutes', type: 'number', min: 1, max: 600, default: 45, required: true },
@@ -167,7 +168,7 @@ export const VOCAB: ModuleDef = {
   fields: [
     { key: 'word', label: 'Word', type: 'text', required: true },
     { key: 'meaning', label: 'Meaning', type: 'text' },
-    { key: 'language', label: 'Language', type: 'select', options: ['English', 'German'] },
+    { key: 'language', label: 'Language', type: 'select', options: ['English', 'German', 'Russian', 'Arabic'] },
     { key: 'learned', label: 'Learned', type: 'checkbox' },
   ],
   titleOf: (r) => txt(r, 'word'),
@@ -256,6 +257,7 @@ export const GOAL: ModuleDef = {
   title: 'Goals',
   fields: [
     { key: 'title', label: 'Goal', type: 'text', required: true },
+    { key: 'area', label: 'Area', type: 'select', options: AREAS },
     { key: 'scope', label: 'Scope', type: 'select', options: ['Yearly', 'Monthly', 'Weekly'] },
     { key: 'progress', label: 'Progress (%)', type: 'number', min: 0, max: 100, default: 0 },
     { key: 'done', label: 'Achieved', type: 'checkbox' },
@@ -335,4 +337,32 @@ export const BLOCK: ModuleDef = {
     { label: 'Bloklar', value: String(rows.length) },
     { label: 'Har kungi', value: String(rows.filter((r) => r.data.daily === true).length) },
   ],
+};
+
+/* ---------- 2027 plan: weekly and monthly reviews ---------- */
+
+export const WEEKLY_REVIEW: ModuleDef = {
+  collection: 'review',
+  title: 'Weekly review',
+  fields: [
+    { key: 'week', label: 'Week', type: 'text', required: true, default: weekKey(new Date()) },
+    ...WEEK_QUESTIONS.map((q, i): Field => ({ key: `q${i + 1}`, label: q, type: 'textarea' })),
+  ],
+  titleOf: (r) => txt(r, 'week'),
+  subOf: (r) => txt(r, 'q1').slice(0, 80) || 'Review saved',
+};
+
+export const MONTHLY_REVIEW: ModuleDef = {
+  collection: 'monthly',
+  title: 'Monthly review',
+  fields: [
+    { key: 'month', label: 'Month (YYYY-MM)', type: 'text', required: true, default: monthKey(new Date()) },
+    { key: 'income', label: 'Income', type: 'number', min: 0, max: 1000000000, step: 1 },
+    { key: 'expenses', label: 'Expenses', type: 'number', min: 0, max: 1000000000, step: 1 },
+    { key: 'saved', label: 'Saved this month', type: 'number', min: 0, max: 1000000000, step: 1 },
+    { key: 'lessons', label: 'Lessons learned', type: 'textarea' },
+    { key: 'nextPriorities', label: "Next month's priorities", type: 'textarea' },
+  ],
+  titleOf: (r) => txt(r, 'month'),
+  subOf: (r) => `Saved ${num(r.data.saved)} · net ${num(r.data.income) - num(r.data.expenses)}`,
 };

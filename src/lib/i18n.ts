@@ -15,6 +15,8 @@ const D: Record<string, [string, string]> = {
 
   'more.profile': ['Profil', 'Profile'],
   'more.profile.blurb': ['Rasm, men haqimda va maqsadlar', 'Photo, about me and goals'],
+  'more.plan': ['2027 reja', '2027 Plan'],
+  'more.plan.blurb': ['12 soha, oylik reja, haftalik va oylik hisobot', '12 areas, monthly plan, weekly and monthly reviews'],
   'more.reading': ['Kitoblar', 'Reading'],
   'more.reading.blurb': ["Kitoblar, sahifalar va o'qish vaqti", 'Books, pages and reading time'],
   'more.habits': ['Odatlar', 'Habits'],
